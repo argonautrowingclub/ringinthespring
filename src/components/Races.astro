@@ -1,0 +1,196 @@
+---
+import { Image } from 'astro:assets';
+import { event } from '../data/event';
+import { withEmailLinks } from '../lib/emailLink';
+import paraRace from '../assets/images/para-race.jpg';
+---
+
+<Image
+  src={paraRace}
+  alt="A Para athlete races on an adapted erg, with a wheelchair alongside, while a crowd claps."
+  widths={[480, 800, 1200, 1600, 2048]}
+  sizes="100vw"
+  loading="lazy"
+  class="photo races-photo"
+/>
+
+<section id="race" class="section races-section">
+  <div class="wrap">
+    <div class="races-intro">
+      <h2 class="headline races-title">If you’re willing to erg, you’re in.</h2>
+      <p class="lede races-lede">
+        Rower, paddler, CrossFitter or Hyroxer, you pick your race by age and experience.
+      </p>
+    </div>
+
+    <!-- Explicit roles keep the table readable to screen readers when it stacks on phones. -->
+    <table role="table" class="races">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col" class="races__col-race">Race</th>
+          <th role="columnheader" scope="col" class="races__col-who">Who it’s for</th>
+          <th role="columnheader" scope="col" class="races__col-distance">Distance</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {
+          event.races.map((race) => (
+            <tr role="row">
+              <th role="rowheader" scope="row" class="races__name">
+                <span>{race.name}</span>
+              </th>
+              <td role="cell" class="races__who" set:html={withEmailLinks(race.who)} />
+              <td role="cell" class="races__distance">{race.distance}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+
+    <p class="lede races-note">
+      Men’s, women’s and mixed races in every group except Para, which is mixed. Medals go to events
+      with two or more teams.
+    </p>
+  </div>
+</section>
+
+<style>
+  .races-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    max-height: 820px;
+    min-height: 280px;
+    object-position: 45% 8%;
+  }
+
+  .races-section {
+    background: var(--green);
+  }
+
+  .races-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-bottom: clamp(36px, 4.4cqw, 60px);
+  }
+
+  .races-title {
+    font-size: clamp(56px, 8.2cqw, 118px);
+    color: var(--navy);
+    max-width: 1000px;
+  }
+
+  .races-lede {
+    font-size: 23px;
+    color: var(--navy);
+    max-width: 620px;
+  }
+
+  .races {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: clip;
+    color: var(--navy);
+  }
+
+  .races thead th {
+    text-align: left;
+    padding: 0 16px 12px 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .races__col-race {
+    width: 34%;
+  }
+
+  .races__col-who {
+    width: 50%;
+  }
+
+  .races__col-distance {
+    width: 16%;
+  }
+
+  .races tbody th,
+  .races tbody td {
+    border-top: 3px solid var(--navy);
+  }
+
+  .races__name {
+    text-align: left;
+    padding: 18px 16px 12px 3px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: clamp(44px, 5.4cqw, 76px);
+    line-height: 0.9;
+    white-space: nowrap;
+  }
+
+  .races__name span {
+    display: inline-block;
+    transform: var(--slant);
+  }
+
+  .races__who,
+  .races__distance {
+    padding: 18px 16px 18px 0;
+    font-size: clamp(18px, 1.6cqw, 22px);
+    line-height: 1.35;
+  }
+
+  .races__distance {
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .races-note {
+    font-size: 20px;
+    color: var(--navy);
+    border-top: 3px solid var(--navy);
+    padding-top: 22px;
+  }
+
+  /* Phones and narrow tablets: each race becomes a stacked card */
+  @container page (max-width: 900px) {
+    .races,
+    .races tbody {
+      display: block;
+    }
+
+    .races thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .races tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 4px 16px;
+      border-top: 3px solid var(--navy);
+      padding: 16px 0 18px;
+    }
+
+    .races tbody th,
+    .races tbody td {
+      border: 0;
+      padding: 0;
+    }
+
+    .races tbody th {
+      padding-left: 2px;
+    }
+
+    .races tbody td:nth-child(2) {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+</style>

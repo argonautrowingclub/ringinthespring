@@ -1,0 +1,286 @@
+---
+// "How it works", with the relay splitter.
+// The splitter is rendered with the first plan; the script below redraws it
+// when another plan is picked.
+
+const plans = [
+  {
+    label: 'Four equal pulls',
+    legs: [2000, 2000, 2000, 2000],
+    note: 'Four legs of 2,000 m. Only three changeovers, but a long time in the seat.',
+  },
+  {
+    label: 'Quick swaps',
+    legs: Array(16).fill(500),
+    note: 'Sixteen legs of 500 m. Everyone goes hard and rests, then goes again. Just practise the changeover.',
+  },
+  {
+    label: 'Play to strengths',
+    legs: [3000, 2500, 1500, 1000],
+    note: 'Your strongest rower takes the biggest share. Someone new can do a shorter leg and still be part of it.',
+  },
+];
+
+const metres = (n: number) => n.toLocaleString('en-CA') + ' m';
+const first = plans[0];
+---
+
+<section id="how" class="section how">
+  <div class="wrap">
+    <h2 class="headline how__title">How it works</h2>
+    <ol class="how__steps">
+      <li>
+        <strong>Form your team</strong>You need four rowers. They can be from different clubs or&nbsp;gym
+        groups.
+      </li>
+      <li>
+        <strong>Share one erg.</strong>Swap whenever you like. Intervals can be any length, and everyone
+        rows at least once.
+      </li>
+      <li><strong>Cover 8,000 metres.</strong>Fastest team wins.</li>
+    </ol>
+
+    <div class="splitter" id="splitter" data-plans={JSON.stringify(plans)}>
+      <div class="splitter__head">
+        <h3 class="splitter__question">How would your four do it?</h3>
+        <div class="splitter__choices">
+          {
+            plans.map((plan, i) => (
+              <button type="button" class="splitter__choice" aria-pressed={String(i === 0)} data-plan={i}>
+                {plan.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="splitter__bars" aria-hidden="true" data-bars>
+        {
+          first.legs.map((m, n) => (
+            <div class={`split-bar split-bar--${n % 4}`} style={`flex-grow: ${m}`}>
+              <span class="split-bar__label">{metres(m)}</span>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="splitter__rowers">
+        {
+          first.legs.map((m, n) => (
+            <div class="rower">
+              <span aria-hidden="true" class={`rower__swatch split-bar--${n}`} />
+              <span class="rower__text">
+                <strong>Rower {n + 1}</strong>
+                <br />
+                <span data-total>{metres(m)}</span>
+              </span>
+            </div>
+          ))
+        }
+      </div>
+
+      <p role="status" class="splitter__note" data-note>{first.note}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Relay splitter: redraws the bars, rower totals and note for the chosen plan.
+  type Plan = { label: string; legs: number[]; note: string };
+
+  const splitter = document.querySelector<HTMLElement>('#splitter');
+  if (splitter) {
+    const plans: Plan[] = JSON.parse(splitter.dataset.plans ?? '[]');
+    const buttons = [...splitter.querySelectorAll<HTMLButtonElement>('[data-plan]')];
+    const bars = splitter.querySelector<HTMLElement>('[data-bars]')!;
+    const totals = [...splitter.querySelectorAll<HTMLElement>('[data-total]')];
+    const note = splitter.querySelector<HTMLElement>('[data-note]')!;
+    const metres = (n: number) => n.toLocaleString('en-CA') + ' m';
+
+    const show = (i: number) => {
+      const { legs, note: text } = plans[i];
+      const many = legs.length > 4; // too narrow for labels
+
+      buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+
+      bars.replaceChildren(
+        ...legs.map((m, n) => {
+          const bar = document.createElement('div');
+          bar.className = `split-bar split-bar--${n % 4}`;
+          bar.style.flexGrow = String(m);
+          if (many) {
+            bar.classList.add('split-bar--bare');
+          } else {
+            const label = document.createElement('span');
+            label.className = 'split-bar__label';
+            label.textContent = metres(m);
+            bar.append(label);
+          }
+          return bar;
+        }),
+      );
+
+      const sums = [0, 0, 0, 0];
+      legs.forEach((m, n) => (sums[n % 4] += m));
+      totals.forEach((el, n) => (el.textContent = metres(sums[n])));
+
+      note.textContent = text;
+    };
+
+    buttons.forEach((b, i) => b.addEventListener('click', () => show(i)));
+  }
+</script>
+
+<style>
+  .how {
+    background: var(--cream);
+  }
+
+  .how__title {
+    font-size: clamp(52px, 7cqw, 100px);
+    color: var(--navy);
+  }
+
+  .how__steps {
+    list-style: none;
+    margin: clamp(32px, 4cqw, 48px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 24px 48px;
+  }
+
+  .how__steps li {
+    font-size: 20px;
+    line-height: 1.4;
+  }
+
+  .how__steps strong {
+    font-weight: 600;
+    display: block;
+  }
+
+  .splitter {
+    margin-top: clamp(40px, 5cqw, 72px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .splitter__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+  }
+
+  .splitter__question {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  .splitter__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .splitter__choice {
+    min-height: 48px;
+    padding: 0 20px;
+    border: 2px solid var(--navy);
+    border-radius: 4px;
+    font: 600 18px var(--font-body);
+    cursor: pointer;
+    background: transparent;
+    color: var(--navy);
+  }
+
+  .splitter__choice[aria-pressed='true'] {
+    background: var(--navy);
+    color: var(--cream);
+  }
+
+  .splitter__bars {
+    display: flex;
+    gap: 4px;
+    height: clamp(96px, 12cqw, 160px);
+    padding: 0 clamp(10px, 1.2cqw, 17px);
+  }
+
+  /* Bars are also drawn by the script, so these rules are global. */
+  .splitter__bars :global(.split-bar) {
+    flex: 1 1 0;
+    min-width: 0;
+    transform: var(--slant);
+    display: flex;
+    align-items: flex-end;
+    padding: 0 0 10px 12px;
+    box-sizing: border-box;
+  }
+
+  .splitter__bars :global(.split-bar--bare) {
+    padding: 0;
+  }
+
+  .splitter__bars :global(.split-bar__label) {
+    transform: var(--unslant);
+    font-weight: 600;
+    font-size: clamp(13px, 1.6cqw, 22px);
+    white-space: nowrap;
+    color: var(--navy);
+  }
+
+  .splitter :global(.split-bar--0) {
+    background: var(--coral);
+  }
+
+  .splitter :global(.split-bar--1) {
+    background: var(--yellow);
+  }
+
+  .splitter :global(.split-bar--2) {
+    background: var(--green);
+  }
+
+  .splitter :global(.split-bar--3) {
+    background: var(--blue);
+  }
+
+  .splitter__rowers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: 16px 24px;
+  }
+
+  .rower {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .rower__swatch {
+    flex: none;
+    width: 18px;
+    height: 40px;
+    transform: var(--slant);
+  }
+
+  .rower__text {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+
+  .rower__text strong {
+    font-weight: 600;
+  }
+
+  .splitter__note {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.45;
+    max-width: 720px;
+  }
+</style>

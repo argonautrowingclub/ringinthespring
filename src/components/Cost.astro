@@ -1,0 +1,67 @@
+---
+import Button from './Button.astro';
+import { event } from '../data/event';
+---
+
+<section id="cost" class="section cost">
+  <div class="wrap">
+    <div class="cost__row">
+      <div class="cost__price">
+        <h2 class="headline headline--nowrap cost__title">{event.price.team} a team</h2>
+        <p class="lede cost__each">That’s {event.price.each} each, plus fees and taxes.</p>
+      </div>
+      <div class="cost__cta">
+        <p class="lede cost__text">
+          Want in? Leave us your name and email, and we’ll send you everything you need to enter a team.
+        </p>
+        <Button href="#signup">Keep me posted</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cost {
+    background: var(--navy);
+  }
+
+  .cost__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 40px 88px;
+  }
+
+  .cost__price {
+    flex: 1 1 520px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .cost__title {
+    font-size: clamp(84px, 12.6cqw, 182px);
+    color: var(--yellow);
+  }
+
+  .cost__each {
+    font-size: 26px;
+    color: var(--cream);
+    font-weight: 600;
+  }
+
+  .cost__cta {
+    flex: 1 1 340px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+  }
+
+  .cost__text {
+    font-size: 22px;
+    color: var(--cream);
+  }
+</style>

@@ -1,0 +1,83 @@
+---
+// The rows of slanted coloured bars under the hero.
+// Each bar slides up into place, one after another, unless the visitor
+// prefers reduced motion.
+
+interface Props {
+  /** "wide" is the full-width strip, "narrow" sits over the phone photo. */
+  variant: 'wide' | 'narrow';
+}
+
+const { variant } = Astro.props;
+
+// Height of the top of each bar within one colour group, in viewBox units.
+const SHAPES = {
+  wide: {
+    width: 1440,
+    height: 170,
+    tops: [109.8, 54.7, 20.5, 3.3, 0.6, 9.8, 28.4, 53.7, 82.9, 113.3, 141.8],
+  },
+  narrow: {
+    width: 390,
+    height: 80,
+    tops: [39.5, 6.9, 0.4, 12.5, 35.5, 61.4],
+  },
+};
+
+const COLOURS = ['var(--coral)', 'var(--yellow)', 'var(--green)', 'var(--blue)'];
+const SLANT = Math.tan((12 * Math.PI) / 180);
+const DURATION = 600; // ms from the first bar starting to the last
+
+const { width, height, tops } = SHAPES[variant];
+const perGroup = tops.length;
+const count = perGroup * 4;
+const step = width / count;
+const barWidth = step * 0.6;
+const f = (n: number) => n.toFixed(1);
+
+// One bar before the start and one after the end, so the strip runs edge to edge.
+const bars = [];
+for (let i = -1; i <= count; i++) {
+  const group = Math.floor(i / perGroup);
+  const top = tops[((i % perGroup) + perGroup) % perGroup];
+  const rise = height - top;
+  const x = i * step;
+  const lean = rise * SLANT;
+  const dy = rise * 0.7;
+  bars.push({
+    d: `M${f(x)} ${height}L${f(x + lean)} ${f(top)}L${f(x + lean + barWidth)} ${f(top)}L${f(x + barWidth)} ${height}Z`,
+    style: `fill: ${COLOURS[((group % 4) + 4) % 4]}; --x: ${f(-dy * SLANT)}px; --y: ${f(dy)}px; animation-delay: ${Math.round((Math.max(i, 0) * DURATION) / count)}ms`,
+  });
+}
+---
+
+<svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} class="stroke-bars">
+  {bars.map((bar) => <path class="bar" style={bar.style} d={bar.d} />)}
+</svg>
+
+<style>
+  .stroke-bars {
+    width: 100%;
+    height: auto;
+    vertical-align: bottom;
+  }
+
+  .bar {
+    animation: pull 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  @keyframes pull {
+    from {
+      transform: translate(var(--x), var(--y));
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      animation: none;
+    }
+  }
+</style>

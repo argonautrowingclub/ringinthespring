@@ -1,0 +1,121 @@
+/* Ring in the Spring: shared styles */
+
+:root {
+  --navy: #0b2a5b;
+  --navy-deep: #081f40;
+  --cream: #f8f5eb;
+  --coral: #ff6a4d;
+  --yellow: #ffc843;
+  --green: #b7e047;
+  --blue: #67c5e7;
+  --sage: #85af9a;
+  --white: #ffffff;
+
+  --font-display: 'Smooch Sans', 'Arial Narrow', sans-serif;
+  --font-body: Barlow, Arial, sans-serif;
+
+  --slant: skewX(-12deg);
+  --unslant: skewX(12deg);
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--navy);
+}
+
+a:hover {
+  color: var(--coral);
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* The whole page is a size container, so cqw units and the 900 px
+   breakpoint follow the page width. */
+.page {
+  container: page / inline-size;
+  background: var(--cream);
+  color: var(--navy);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+
+  /* Side padding and vertical rhythm shared by every section */
+  --gutter: clamp(20px, 6cqw, 88px);
+  --section-pad: clamp(64px, 8cqw, 120px);
+}
+
+.section {
+  padding: var(--section-pad) var(--gutter);
+}
+
+.wrap {
+  max-width: 1264px;
+  margin: 0 auto;
+}
+
+/* Wide/narrow switches at the 900 px breakpoint */
+.wide {
+  display: block;
+}
+
+.wide-flex {
+  display: flex;
+}
+
+.narrow {
+  display: none;
+}
+
+@container page (max-width: 900px) {
+  .wide,
+  .wide-flex {
+    display: none;
+  }
+
+  .narrow {
+    display: block;
+  }
+}
+
+/* Slanted uppercase headlines. Smooch Sans has no italic, so the slant is a skew. */
+.headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.84;
+  transform: var(--slant);
+  transform-origin: 0 100%;
+  text-wrap: balance;
+}
+
+.headline--nowrap {
+  text-wrap: nowrap;
+}
+
+.lede {
+  margin: 0;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.text-link,
+.text-link:hover {
+  color: inherit;
+}
+
+.text-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+
+.photo {
+  display: block;
+  object-fit: cover;
+}

@@ -1,0 +1,135 @@
+---
+import { event } from '../data/event';
+---
+
+<section id="day" class="section day">
+  <div class="wrap">
+    <h2 class="headline day__title">On the day</h2>
+    <div class="day__row">
+      <ul class="day__times">
+        {
+          event.schedule.map((item) => (
+            <li>
+              <div class="headline headline--nowrap day__time">{item.time}</div>
+              <p class="lede day__what">{item.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="day__info">
+        <div class="day__list">
+          <h3>Bring</h3>
+          <ul>{event.bring.map((item) => <li>{item}</li>)}</ul>
+        </div>
+        <div class="day__list">
+          <h3>We’ll have</h3>
+          <ul>{event.provided.map((item) => <li>{item}</li>)}</ul>
+        </div>
+        <p class="day__venue">
+          <strong>{event.venue.room}, {event.venue.name}</strong><br />{event.venue.address}<br /><a
+            class="text-link day__maps"
+            href={event.venue.mapsUrl}>Open in Maps</a
+          >
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .day {
+    background: var(--blue);
+  }
+
+  /* The usual light-blue focus outline would vanish on this background */
+  .day :focus-visible {
+    outline-color: var(--navy);
+  }
+
+  .day__title {
+    font-size: clamp(52px, 7cqw, 100px);
+    color: var(--navy);
+  }
+
+  .day__row {
+    margin-top: clamp(36px, 4.6cqw, 64px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px 88px;
+  }
+
+  .day__times {
+    flex: 1 1 400px;
+    min-width: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .day__times li {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .day__time {
+    font-size: clamp(72px, 9.4cqw, 132px);
+    color: var(--navy);
+  }
+
+  .day__what {
+    font-size: 20px;
+    color: var(--navy);
+  }
+
+  .day__info {
+    flex: 1 1 480px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .day__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .day__list h3 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  .day__list ul {
+    margin: 0;
+    padding: 0 0 0 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 20px;
+    line-height: 1.4;
+  }
+
+  .day__venue {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.45;
+  }
+
+  .day__venue strong {
+    font-weight: 600;
+  }
+
+  .day__maps {
+    font-weight: 600;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+</style>

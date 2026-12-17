@@ -1,0 +1,48 @@
+---
+import '@fontsource/smooch-sans/800.css';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/600.css';
+import '../styles/global.css';
+
+import smoochLatin800 from '@fontsource/smooch-sans/files/smooch-sans-latin-800-normal.woff2?url';
+import barlowLatin400 from '@fontsource/barlow/files/barlow-latin-400-normal.woff2?url';
+
+import { NOINDEX, TITLE, DESCRIPTION } from '../config';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const favicon = `${base}favicon.svg`;
+const sharePath = `${base}share.jpg`;
+// Share images need a full address. Once `site` is set in astro.config.mjs
+// this becomes absolute; until then it stays relative to the site root.
+const shareImage = Astro.site ? new URL(sharePath, Astro.site).href : sharePath;
+const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {NOINDEX && <meta name="robots" content="noindex" />}
+    <title>{TITLE}</title>
+    <meta name="description" content={DESCRIPTION} />
+    <link rel="icon" href={favicon} type="image/svg+xml" />
+
+    <link rel="preload" href={smoochLatin800} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={barlowLatin400} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={TITLE} />
+    <meta property="og:description" content={DESCRIPTION} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {pageUrl && <meta property="og:url" content={pageUrl} />}
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div class="page">
+      <slot />
+    </div>
+  </body>
+</html>

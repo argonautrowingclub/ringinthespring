@@ -1,0 +1,12 @@
+// Page settings.
+
+/**
+ * Keep search engines away until launch.
+ * Set to false to let the site be indexed.
+ */
+export const NOINDEX = true;
+
+export const TITLE = 'Ring in the Spring: indoor rowing relay, Toronto, February 27, 2027';
+
+export const DESCRIPTION =
+  'Ring in the Spring is an indoor rowing relay: four people, one shared erg, covering 8,000 metres, at Argonaut Rowing Club, Toronto, on Saturday, February 27, 2027.';

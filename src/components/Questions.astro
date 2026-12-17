@@ -1,0 +1,114 @@
+---
+import { Image } from 'astro:assets';
+import { event } from '../data/event';
+import { withEmailLinks } from '../lib/emailLink';
+import fistBump from '../assets/images/fist-bump.jpg';
+---
+
+<section id="ask" class="section ask">
+  <div class="wrap">
+    <div class="ask__row">
+      <div class="ask__side">
+        <h2 class="headline ask__title">Questions</h2>
+        <Image
+          src={fistBump}
+          alt="Three teammates in pink and red tops bump fists beside an erg."
+          widths={[420, 840]}
+          sizes="(max-width: 460px) 100vw, 420px"
+          loading="lazy"
+          class="photo ask__photo"
+        />
+      </div>
+      <div class="ask__list">
+        {
+          event.questions.map((item, i) => (
+            <details open={i === 0}>
+              <summary>
+                <span>{item.question}</span>
+                <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+                  <path d="M4 8l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.5" />
+                </svg>
+              </summary>
+              <p class="lede" set:html={withEmailLinks(item.answer)} />
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ask {
+    background: var(--cream);
+  }
+
+  .ask__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 72px;
+  }
+
+  .ask__side {
+    flex: 1 1 300px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .ask__title {
+    font-size: clamp(52px, 7cqw, 100px);
+    color: var(--navy);
+  }
+
+  .ask__photo {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-position: 32% 50%;
+  }
+
+  .ask__list {
+    flex: 2 1 620px;
+    min-width: 0;
+  }
+
+  details {
+    border-top: 2px solid var(--navy);
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: center;
+    min-height: 64px;
+    padding: 10px 0;
+    font-size: 23px;
+    line-height: 1.3;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .chev {
+    flex: none;
+    color: var(--navy);
+  }
+
+  details[open] .chev {
+    transform: rotate(180deg);
+  }
+
+  details p {
+    font-size: 20px;
+    color: var(--navy);
+    padding: 0 44px 26px 0;
+  }
+</style>

@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import SignUpForm from './SignUpForm.astro';
+import ringingBells from '../assets/images/ringing-bells.jpg';
+---
+
+<section class="section join">
+  <div class="wrap">
+    <div class="join__stack">
+      <div class="join__row">
+        <div class="join__copy">
+          <h2 class="headline join__title">Sign up for updates and to register</h2>
+          <p class="lede join__lede">
+            Leave your name and email. We’ll send you event news and everything you need to register
+            your team.
+          </p>
+        </div>
+        <div class="join__photo">
+          <Image
+            src={ringingBells}
+            alt="Four teammates in bear-ear headbands ring strings of bells by the Henley Room fireplace."
+            widths={[480, 720, 960, 1280]}
+            sizes="(max-width: 900px) 100vw, 45vw"
+            loading="lazy"
+            class="photo"
+          />
+        </div>
+      </div>
+      <div id="signup">
+        <SignUpForm id="b" button="Sign me up" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .join {
+    background: var(--coral);
+  }
+
+  .join__stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(32px, 4cqw, 56px);
+  }
+
+  .join__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px 72px;
+  }
+
+  .join__copy {
+    flex: 1 1 480px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .join__title {
+    font-size: clamp(60px, 8.2cqw, 118px);
+    color: var(--navy);
+  }
+
+  .join__lede {
+    font-size: 23px;
+    color: var(--navy);
+    max-width: 520px;
+  }
+
+  .join__photo {
+    flex: 1 1 440px;
+    min-width: 0;
+  }
+
+  .join__photo img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import { event } from '../data/event';
+import argonautLogo from '../assets/logos/argonaut-cambridge-on-oxford.svg';
+---
+
+<footer class="footer">
+  <div class="footer__inner">
+    <Image src={argonautLogo} alt={event.club} class="footer__logo" />
+    <div class="footer__col">
+      Questions? <a class="text-link" href={`mailto:${event.email}`}>{event.email}</a><br />{
+        event.venue.address
+      }
+    </div>
+    <p class="footer__col">
+      We only use your details to email you about {event.name}.<br />Photos by {event.photoCredit.name},{' '}
+      <a class="text-link" href={event.photoCredit.url}>{event.photoCredit.handle}</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--navy-deep);
+    padding: 56px var(--gutter);
+  }
+
+  .footer__inner {
+    max-width: 1264px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 36px 72px;
+    color: var(--sage);
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .footer__logo {
+    display: block;
+    flex: none;
+    width: 210px;
+    height: auto;
+    aspect-ratio: 482 / 459;
+  }
+
+  .footer__col {
+    margin: 0;
+    flex: 1 1 300px;
+  }
+</style>
