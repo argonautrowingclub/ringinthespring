@@ -1,9 +1,9 @@
 ---
 // Name-and-email sign-up form, used in the hero and in the sign-up section.
 //
-// NOT CONNECTED YET: nothing is sent or stored. On submit the form only shows
-// the "Sign-ups aren't open yet" message. To connect it later, change the
-// submit handler in the <script> below; all form logic lives in this file.
+// On submit it sends the name and email to the contact-signup Edge Function,
+// which saves the person as pending and emails them a confirmation link
+// (double opt-in). See docs/mailing-list.md. All form logic lives in this file.
 
 import Button from './Button.astro';
 import { event } from '../data/event';
@@ -16,10 +16,16 @@ interface Props {
 }
 
 const { id, button } = Astro.props;
+const privacyUrl = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}privacy/`;
 ---
 
 <div class="signup-card">
   <form class="signup" data-signup>
+    <!-- Honeypot: people never see or fill this; bots that fill every field get ignored.
+         Moved off-screen, never display:none. -->
+    <div class="hp" aria-hidden="true">
+      <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    </div>
     <div class="signup__row">
       <label class="signup__field signup__field--name" for={`${id}name`}>
         <span>First name</span>
@@ -33,26 +39,61 @@ const { id, button } = Astro.props;
     </div>
     <p class="signup__small">
       {event.club} will email you about {event.name}. You can unsubscribe at any time. Under 18?
-      Please ask a parent or coach to sign up for you.
+      Please ask a parent or coach to sign up for you. See our <a class="text-link" href={privacyUrl}
+        >privacy notice</a
+      >.
     </p>
     <p class="signup__message" role="status" data-message></p>
-    <template data-not-open>
-      Sign-ups aren’t open yet. Email <a href={`mailto:${event.email}`}>{event.email}</a> and we’ll
-      keep you posted.
+    <template data-success>
+      <strong>Nearly there.</strong> Check your inbox for an email from {event.name} and press the button in
+      it to confirm. If it isn’t there in a few minutes, look in your spam folder.
     </template>
   </form>
 </div>
 
 <script>
-  // Sign-up forms are not connected yet: nothing is sent or stored.
+  import { FUNCTIONS_URL, MAILING_LIST } from '../config';
+
+  // Sign-up forms: save the person as pending and send a confirmation email (double opt-in).
   // The browser checks the fields first (both are required, email must be valid).
+  const SIGNUP_URL = `${FUNCTIONS_URL}/contact-signup`;
+
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-signup]')) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const message = form.querySelector<HTMLElement>('[data-message]');
-      const notOpen = form.querySelector<HTMLTemplateElement>('[data-not-open]');
-      if (!message || !notOpen) return;
-      message.replaceChildren(notOpen.content.cloneNode(true));
+      const msg = form.querySelector<HTMLElement>('[data-message]')!;
+      const success = form.querySelector<HTMLTemplateElement>('[data-success]')!;
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      const firstName = form.querySelector<HTMLInputElement>('input[autocomplete="given-name"]')!.value.trim();
+      const email = form.querySelector<HTMLInputElement>('input[type="email"]')!.value.trim();
+      const website = form.querySelector<HTMLInputElement>('input[name="website"]')!.value;
+
+      button.disabled = true;
+      msg.textContent = 'Sending…';
+      try {
+        const res = await fetch(SIGNUP_URL, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            first_name: firstName,
+            email,
+            website,
+            list: MAILING_LIST,
+            source_url: location.href,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          form.reset();
+          msg.replaceChildren(success.content.cloneNode(true));
+        } else {
+          msg.textContent = data.error || 'Something went wrong. Please try again.';
+        }
+      } catch {
+        msg.textContent = 'We couldn’t reach our server. Check your connection and try again.';
+      } finally {
+        button.disabled = false;
+      }
     });
   }
 </script>
@@ -132,5 +173,13 @@ const { id, button } = Astro.props;
 
   .signup__message:empty {
     display: none;
+  }
+
+  .hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
   }
 </style>
