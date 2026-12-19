@@ -19,6 +19,12 @@ Dates, venue, price, email address, races, schedule and questions all live in **
 
 The page title and description are in **`src/config.ts`**.
 
+## Mailing list
+
+The sign-up forms, `/confirm/` and `/unsubscribe/` talk to Supabase Edge Functions. How it all works, where the data lives and what every list email needs: **`docs/mailing-list.md`**.
+
+The privacy notice is **`src/pages/privacy/index.astro`**. Change its "Last updated" date when you change the text.
+
 ## Search engines (noindex)
 
 The site tells search engines not to index it until launch. To turn that off, set this in **`src/config.ts`**:

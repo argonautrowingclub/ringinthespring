@@ -9,6 +9,15 @@ import barlowLatin400 from '@fontsource/barlow/files/barlow-latin-400-normal.wof
 
 import { NOINDEX, TITLE, DESCRIPTION } from '../config';
 
+interface Props {
+  title?: string;
+  description?: string;
+  /** Always keep this page out of search engines, whatever NOINDEX says. */
+  noindex?: boolean;
+}
+
+const { title = TITLE, description = DESCRIPTION, noindex = false } = Astro.props;
+
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const favicon = `${base}favicon.svg`;
 const sharePath = `${base}share.jpg`;
@@ -23,17 +32,17 @@ const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : unde
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {NOINDEX && <meta name="robots" content="noindex" />}
-    <title>{TITLE}</title>
-    <meta name="description" content={DESCRIPTION} />
+    {(NOINDEX || noindex) && <meta name="robots" content="noindex" />}
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <link rel="icon" href={favicon} type="image/svg+xml" />
 
     <link rel="preload" href={smoochLatin800} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={barlowLatin400} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={TITLE} />
-    <meta property="og:description" content={DESCRIPTION} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:image" content={shareImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />

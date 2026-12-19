@@ -1,0 +1,148 @@
+---
+// Shared logic for /confirm/ and /unsubscribe/.
+//
+// The page puts its first view in the slot, plus a <template data-state="…">
+// for each answer. Nothing is sent until the person presses a [data-action]
+// button: mail scanners open links automatically, so loading the page must
+// never confirm or unsubscribe anyone.
+//
+// The token comes from ?t= in the address, read in the browser, so the page
+// itself stays static.
+
+import { FUNCTIONS_URL } from '../config';
+
+interface Props {
+  /** Edge Function to POST { token } to, e.g. "contact-confirm". */
+  endpoint: string;
+  /** If there's no ?t=, show the "invalid" answer straight away instead of the button. */
+  invalidWithoutToken?: boolean;
+}
+
+const { endpoint, invalidWithoutToken = false } = Astro.props;
+---
+
+<div
+  class="notice"
+  data-token-action
+  data-url={`${FUNCTIONS_URL}/${endpoint}`}
+  data-invalid-without-token={invalidWithoutToken ? 'true' : undefined}
+>
+  <slot />
+</div>
+
+<script>
+  const SHARE = {
+    title: 'Ring in the Spring',
+    text: 'Indoor rowing relay, Saturday, February 27, 2027. Teams of four, one erg, 8,000 metres. Want in?',
+    url: 'https://ringinthespring.com/',
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-token-action]')) {
+    const url = root.dataset.url!;
+    const view = root.querySelector<HTMLElement>('[data-view]')!;
+    const token = new URLSearchParams(location.search).get('t')?.trim() ?? '';
+
+    // Swap in the template for this answer; anything unknown counts as "error".
+    const show = (status: string, focus = true) => {
+      const all = [...root.querySelectorAll<HTMLTemplateElement>('template[data-state]')];
+      const match =
+        all.find((t) => t.dataset.state!.split(' ').includes(status)) ??
+        all.find((t) => t.dataset.state!.split(' ').includes('error'))!;
+      view.replaceChildren(match.content.cloneNode(true));
+      if (focus) view.querySelector<HTMLElement>('h1')?.focus();
+    };
+
+    if (!token && root.dataset.invalidWithoutToken) show('invalid', false);
+
+    root.addEventListener('click', async (e) => {
+      const target = e.target as HTMLElement;
+
+      const action = target.closest<HTMLButtonElement>('[data-action]');
+      if (action) {
+        if (!token) return show('invalid');
+        action.disabled = true;
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ token }),
+          });
+          const data = await res.json().catch(() => ({}));
+          show(typeof data.status === 'string' ? data.status : 'error');
+        } catch {
+          show('error');
+        }
+        return;
+      }
+
+      const share = target.closest<HTMLButtonElement>('[data-share]');
+      if (share) {
+        if (navigator.share) {
+          try {
+            await navigator.share(SHARE);
+          } catch {
+            // Cancelled: nothing to do.
+          }
+          return;
+        }
+        const label = share.querySelector<HTMLElement>('.btn__label') ?? share;
+        const original = label.textContent;
+        try {
+          await navigator.clipboard.writeText(SHARE.url);
+          label.textContent = 'Link copied';
+          setTimeout(() => (label.textContent = original), 3000);
+        } catch {
+          // Clipboard blocked: leave the button as it was.
+        }
+      }
+    });
+  }
+</script>
+
+<style>
+  .notice {
+    max-width: 560px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .notice :global(h1) {
+    margin: 0 auto;
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 0.84;
+    font-size: clamp(60px, 9cqw, 104px);
+    color: var(--cream);
+    transform: var(--slant);
+    text-wrap: balance;
+  }
+
+  .notice :global(h1:focus) {
+    outline: none;
+  }
+
+  .notice :global(p) {
+    margin: 28px 0 0;
+    font-size: 21px;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .notice :global(.notice__actions) {
+    margin-top: 36px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .notice :global(.notice__link) {
+    font-weight: 600;
+  }
+
+  .notice :global(button:disabled) {
+    opacity: 0.6;
+    cursor: progress;
+  }
+</style>

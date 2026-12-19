@@ -1,0 +1,41 @@
+---
+import SimplePage from '../../layouts/SimplePage.astro';
+import TokenAction from '../../components/TokenAction.astro';
+import Button from '../../components/Button.astro';
+import { event } from '../../data/event';
+
+const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const mail = `mailto:${event.email}`;
+---
+
+<SimplePage title="Unsubscribe: Ring in the Spring" noindex>
+  <TokenAction endpoint="contact-unsubscribe">
+    <div data-view>
+      <h1 tabindex="-1">Unsubscribe?</h1>
+      <p>We’ll stop sending you emails about {event.name}.</p>
+      <div class="notice__actions"><Button data-action>Unsubscribe</Button></div>
+    </div>
+
+    <template data-state="unsubscribed already">
+      <h1 tabindex="-1">You’re unsubscribed</h1>
+      <p>
+        You won’t get any more emails about {event.name}. Changed your mind? Sign up again on the event page.
+      </p>
+      <p><a class="text-link notice__link" href={home}>Back to the event page</a></p>
+    </template>
+
+    <template data-state="invalid">
+      <h1 tabindex="-1">We can’t find that link</h1>
+      <p>Email <a class="text-link" href={mail}>{event.email}</a> and we’ll take you off the list.</p>
+    </template>
+
+    <template data-state="error">
+      <h1 tabindex="-1">Something went wrong</h1>
+      <p>
+        Please try again, or email <a class="text-link" href={mail}>{event.email}</a> and we’ll take you off the
+        list.
+      </p>
+      <div class="notice__actions"><Button data-action>Unsubscribe</Button></div>
+    </template>
+  </TokenAction>
+</SimplePage>

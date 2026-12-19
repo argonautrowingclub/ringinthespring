@@ -1,0 +1,64 @@
+---
+// Shell for the smaller pages (privacy, confirm, unsubscribe):
+// navy header with the logo linking home, the page content, and the site footer.
+import Layout from './Layout.astro';
+import RingLogo from '../components/RingLogo.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+  /** "light" puts the content on cream (articles); "dark" keeps it on navy. */
+  tone?: 'light' | 'dark';
+}
+
+const { title, description, noindex, tone = 'dark' } = Astro.props;
+const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<Layout title={title} description={description} noindex={noindex}>
+  <div class:list={['simple', `simple--${tone}`]}>
+    <header class="simple__header">
+      <a href={home} class="simple__home"><RingLogo /></a>
+    </header>
+    <main class="simple__main">
+      <slot />
+    </main>
+  </div>
+  <Footer />
+</Layout>
+
+<style>
+  .simple--dark {
+    background: var(--navy);
+    color: var(--cream);
+  }
+
+  .simple--light {
+    background: var(--cream);
+    color: var(--navy);
+  }
+
+  .simple__header {
+    background: var(--navy);
+    padding: clamp(24px, 2.6cqw, 36px) var(--gutter);
+  }
+
+  .simple--light .simple__header {
+    padding-bottom: clamp(28px, 3cqw, 40px);
+  }
+
+  .simple__home {
+    display: inline-block;
+    max-width: 1264px;
+  }
+
+  .simple__main {
+    padding: clamp(40px, 6cqw, 96px) var(--gutter) var(--section-pad);
+  }
+
+  .simple--dark .simple__main {
+    padding-top: clamp(32px, 4cqw, 64px);
+  }
+</style>

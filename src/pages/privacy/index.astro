@@ -1,0 +1,123 @@
+---
+import SimplePage from '../../layouts/SimplePage.astro';
+import { event } from '../../data/event';
+
+// Change this when the text below changes.
+const lastUpdated = 'December 19, 2026';
+const mail = `mailto:${event.email}`;
+---
+
+<SimplePage
+  title="Privacy: Ring in the Spring"
+  description="What Argonaut Rowing Club does with the details you give us on ringinthespring.com."
+  tone="light"
+>
+  <article class="article">
+    <h1 class="headline article__title">Privacy</h1>
+    <p class="article__updated"><em>Last updated: {lastUpdated}</em></p>
+
+    <p>This page explains what {event.club} does with the details you give us on ringinthespring.com.</p>
+
+    <h2 class="headline">Who we are</h2>
+    <p>
+      {event.club}, {event.venue.address}.<br />
+      For anything about your details, email <a class="text-link" href={mail}>{event.email}</a>.
+    </p>
+
+    <h2 class="headline">What we collect</h2>
+    <p>When you sign up for updates, we keep:</p>
+    <ul>
+      <li>your first name and email address</li>
+      <li>
+        that you asked for emails about {event.name}, the wording you agreed to, and the page you signed up on
+      </li>
+      <li>
+        the date and time you signed up and confirmed, and the internet address (IP address) and browser you
+        used each time
+      </li>
+    </ul>
+    <p>We keep the last two so we can show that you asked to hear from us, as Canada’s anti-spam law requires.</p>
+
+    <h2 class="headline">What we use it for</h2>
+    <p>
+      We use your details only to email you about {event.name}: event news and how to register a team. We don’t
+      sell or share your details, and we won’t add you to any other club mailing list unless you ask.
+    </p>
+    <p>We don’t track whether you open our emails or click their links.</p>
+
+    <h2 class="headline">Who handles it for us</h2>
+    <ul>
+      <li><strong>Supabase</strong> stores the sign-up list, on servers in Canada.</li>
+      <li><strong>Resend</strong> sends our emails, from servers in the United States.</li>
+      <li>
+        <strong>GitHub Pages</strong> hosts this website, in the United States. Like most websites, it keeps
+        short-term logs of visits, including IP addresses.
+      </li>
+    </ul>
+    <p>This website doesn’t use cookies or analytics.</p>
+
+    <h2 class="headline">How long we keep it</h2>
+    <ul>
+      <li>If you sign up but don’t confirm your email, we delete your details after 30 days.</li>
+      <li>If you confirm, we keep your details until you unsubscribe or we stop running the list.</li>
+      <li>
+        After you unsubscribe, we keep your email address and the dates you signed up and unsubscribed, so that
+        we don’t email you again and can show what you agreed to. We delete them after three years.
+      </li>
+    </ul>
+
+    <h2 class="headline">Your choices</h2>
+    <p>
+      Every email we send has an unsubscribe link, and you can unsubscribe at any time. You can also ask us to
+      show you, correct or delete what we hold about you: email <a class="text-link" href={mail}>{event.email}</a>.
+    </p>
+    <p>
+      If you’re not happy with how we’ve handled your details, you can contact the <a
+        class="text-link"
+        href="https://www.priv.gc.ca/">Office of the Privacy Commissioner of Canada</a
+      >.
+    </p>
+
+    <h2 class="headline">Under 18?</h2>
+    <p>Please ask a parent or coach to sign up for you.</p>
+  </article>
+</SimplePage>
+
+<style>
+  .article {
+    max-width: 680px;
+    margin: 0 auto;
+    font-size: 20px;
+    line-height: 1.55;
+  }
+
+  .article__title {
+    font-size: clamp(64px, 8cqw, 110px);
+  }
+
+  .article__updated {
+    margin-top: 28px;
+  }
+
+  .article h2 {
+    font-size: clamp(38px, 4.4cqw, 56px);
+    margin-top: 1.4em;
+  }
+
+  .article p,
+  .article ul {
+    margin: 0.75em 0 0;
+  }
+
+  .article ul {
+    padding-left: 24px;
+  }
+
+  .article li + li {
+    margin-top: 6px;
+  }
+
+  .article strong {
+    font-weight: 600;
+  }
+</style>

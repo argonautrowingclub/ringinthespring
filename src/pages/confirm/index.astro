@@ -1,0 +1,56 @@
+---
+import SimplePage from '../../layouts/SimplePage.astro';
+import TokenAction from '../../components/TokenAction.astro';
+import Button from '../../components/Button.astro';
+import { event } from '../../data/event';
+
+const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<SimplePage title="Confirm your email: Ring in the Spring" noindex>
+  <TokenAction endpoint="contact-confirm" invalidWithoutToken>
+    <div data-view>
+      <h1 tabindex="-1">One more press</h1>
+      <p>Confirm that you’d like emails about {event.name}.</p>
+      <div class="notice__actions"><Button data-action>Yes, keep me posted</Button></div>
+    </div>
+
+    <template data-state="confirmed already">
+      <h1 tabindex="-1">You’re in. Who else?</h1>
+      <p>We’ll email you everything you need to enter a team. Until then, find your other three.</p>
+      <div class="notice__actions">
+        <Button data-share>Share with teammates</Button>
+        <Button href={home}>Back to the event page</Button>
+      </div>
+    </template>
+
+    <template data-state="expired">
+      <h1 tabindex="-1">That link has expired</h1>
+      <p>
+        Confirmation links work for 7 days. Sign up again on the event page and we’ll send you a new one.
+      </p>
+      <div class="notice__actions"><Button href={home}>Back to the event page</Button></div>
+    </template>
+
+    <template data-state="unsubscribed">
+      <h1 tabindex="-1">You’ve unsubscribed</h1>
+      <p>You asked us to stop emailing you. If you’ve changed your mind, sign up again on the event page.</p>
+      <div class="notice__actions"><Button href={home}>Back to the event page</Button></div>
+    </template>
+
+    <template data-state="invalid">
+      <h1 tabindex="-1">We can’t find that link</h1>
+      <p>
+        It may have been copied incompletely. Try the button in the email again, or sign up again on the event
+        page.
+      </p>
+      <div class="notice__actions"><Button href={home}>Back to the event page</Button></div>
+    </template>
+
+    <template data-state="error">
+      <h1 tabindex="-1">Something went wrong</h1>
+      <p>Please try again in a minute.</p>
+      <div class="notice__actions"><Button data-action>Yes, keep me posted</Button></div>
+    </template>
+  </TokenAction>
+</SimplePage>
