@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import Button from './Button.astro';
+import rowerLaughing from '../assets/images/rower-laughing.jpg';
+import teamCheeringPhone from '../assets/images/team-cheering-phone.jpg';
+---
+
+<section id="new" class="section new">
+  <div class="wrap">
+    <div class="new__row">
+      <div class="new__copy">
+        <h2 class="headline new__title">New here? Come and take us on.</h2>
+        <p class="lede new__text">
+          You don’t have to be a member, or a rower. If you’ve been putting in the metres at your gym, your
+          box or your paddling club, come down and see how you do against people who row.
+        </p>
+        <p class="lede new__text">
+          Stay for the rest of the day too. Meet our members, find out about the club, and ask us what it
+          takes to get out on the water.
+        </p>
+        <Button href="#signup">Count us in</Button>
+      </div>
+      <div class="new__photo">
+        <div class="wide">
+          <Image
+            src={rowerLaughing}
+            alt="A rower laughs mid-stroke as two teammates beside the erg grin back at her."
+            widths={[480, 864]}
+            sizes="(max-width: 900px) 1px, 45vw"
+            loading="lazy"
+            class="photo new__img new__img--wide"
+          />
+        </div>
+        <div class="narrow">
+          <Image
+            src={teamCheeringPhone}
+            alt="A rower finishes her leg as three teammates around the erg shout and clap."
+            widths={[480, 800, 1400]}
+            sizes="(min-width: 901px) 1px, 100vw"
+            loading="lazy"
+            class="photo new__img new__img--narrow"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .new {
+    background: var(--pink);
+  }
+
+  .new__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px 72px;
+  }
+
+  .new__copy {
+    flex: 1 1 480px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .new__title {
+    font-size: clamp(56px, 7.4cqw, 106px);
+    color: var(--navy);
+  }
+
+  .new__text {
+    font-size: 22px;
+    color: var(--navy);
+    max-width: 560px;
+  }
+
+  .new__photo {
+    flex: 1 1 440px;
+    min-width: 0;
+  }
+
+  .new__img {
+    width: 100%;
+    height: auto;
+    object-position: 50% 50%;
+  }
+
+  .new__img--wide {
+    aspect-ratio: 5 / 4;
+  }
+
+  .new__img--narrow {
+    aspect-ratio: 4 / 3;
+  }
+</style>

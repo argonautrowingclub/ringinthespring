@@ -1,24 +1,27 @@
 ---
-// The coral slanted call-to-action. A link when given href, otherwise a button.
+// The red slanted call-to-action. A link when given href, otherwise a button.
 
-interface Props {
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'button'> & {
   href?: string;
   type?: 'button' | 'submit';
   class?: string;
-}
+};
 
-const { href, type = 'button', class: className } = Astro.props;
+// Any other attributes (data-*, aria-*) are passed straight to the element.
+const { href, type = 'button', class: className, ...rest } = Astro.props;
 ---
 
 {
   href ? (
-    <a href={href} class:list={['btn', className]}>
+    <a href={href} class:list={['btn', className]} {...(rest as HTMLAttributes<'a'>)}>
       <span class="btn__label">
         <slot />
       </span>
     </a>
   ) : (
-    <button type={type} class:list={['btn', className]}>
+    <button type={type} class:list={['btn', className]} {...rest}>
       <span class="btn__label">
         <slot />
       </span>
@@ -33,7 +36,7 @@ const { href, type = 'button', class: className } = Astro.props;
     padding: 8px 28px 4px;
     border: 0;
     border-radius: 4px;
-    background: var(--coral);
+    background: var(--red);
     color: var(--navy);
     font-family: var(--font-display);
     font-weight: 800;
@@ -48,7 +51,7 @@ const { href, type = 'button', class: className } = Astro.props;
   }
 
   .btn:hover {
-    background: var(--yellow);
+    background: var(--daffodil);
     color: var(--navy);
   }
 

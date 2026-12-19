@@ -1,13 +1,16 @@
 /* Ring in the Spring: shared styles */
 
 :root {
+  /* Spring palette */
   --navy: #0b2a5b;
+  --red: #ee4b3b; /* tulip red */
+  --leaf: #74c04f;
+  --pink: #f48db4; /* petal pink */
+  --daffodil: #ffc23d;
+  --cream: #fbf6ec;
+
+  /* Footer */
   --navy-deep: #081f40;
-  --cream: #f8f5eb;
-  --coral: #ff6a4d;
-  --yellow: #ffc843;
-  --green: #b7e047;
-  --blue: #67c5e7;
   --sage: #85af9a;
   --white: #ffffff;
 
@@ -27,12 +30,13 @@ a {
 }
 
 a:hover {
-  color: var(--coral);
+  color: var(--red);
 }
 
 :focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 3px;
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--cream);
 }
 
 /* The whole page is a size container, so cqw units and the 900 px
