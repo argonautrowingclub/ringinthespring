@@ -35,20 +35,28 @@ const mail = `mailto:${event.email}`;
         the date and time you signed up and confirmed, and the internet address (IP address) and browser you
         used each time
       </li>
+      <li>whether you open our emails, and which links in them you click</li>
     </ul>
-    <p>We keep the last two so we can show that you asked to hear from us, as Canada’s anti-spam law requires.</p>
+    <p>We keep the second and third so we can show that you asked to hear from us, as Canada’s anti-spam law requires.</p>
 
     <h2 class="headline">What we use it for</h2>
     <p>
       We use your details only to email you about {event.name}: event news and how to register a team. We don’t
       sell or share your details, and we won’t add you to any other club mailing list unless you ask.
     </p>
-    <p>We don’t track whether you open our emails or click their links.</p>
+    <p>
+      We also track whether you open our emails and which links you click, so we can see what’s useful. Each
+      email contains a tiny invisible image, and its links pass through Resend first. If your mail app blocks
+      images, we won’t see that you opened it.
+    </p>
 
     <h2 class="headline">Who handles it for us</h2>
     <ul>
       <li><strong>Supabase</strong> stores the sign-up list, on servers in Canada.</li>
-      <li><strong>Resend</strong> sends our emails, from servers in the United States.</li>
+      <li>
+        <strong>Resend</strong> sends our emails, and records when they’re opened and their links clicked, from
+        servers in the United States.
+      </li>
       <li>
         <strong>GitHub Pages</strong> hosts this website, in the United States. Like most websites, it keeps
         short-term logs of visits, including IP addresses.
