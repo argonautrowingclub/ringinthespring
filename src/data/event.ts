@@ -8,6 +8,8 @@
 export const event = {
   name: 'Ring in the Spring',
   club: 'Argonaut Rowing Club',
+  // What sign-ups agree to hear about. Must match consent_text on the mailing list in Supabase.
+  emailsAbout: 'Ring in the Spring, other club events, news and offers',
   email: 'events@argonautrowingclub.com',
 
   date: 'Saturday, February 27, 2027',

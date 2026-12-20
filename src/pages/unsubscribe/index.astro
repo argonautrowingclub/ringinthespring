@@ -12,14 +12,14 @@ const mail = `mailto:${event.email}`;
   <TokenAction endpoint="contact-unsubscribe">
     <div data-view>
       <h1 tabindex="-1">Unsubscribe?</h1>
-      <p>We’ll stop sending you emails about {event.name}.</p>
+      <p>We’ll stop sending you emails from {event.club}.</p>
       <div class="notice__actions"><Button data-action>Unsubscribe</Button></div>
     </div>
 
     <template data-state="unsubscribed already">
       <h1 tabindex="-1">You’re unsubscribed</h1>
       <p>
-        You won’t get any more emails about {event.name}. Changed your mind? Sign up again on the event page.
+        You won’t get any more emails from us. Changed your mind? Sign up again on the event page.
       </p>
       <p><a class="text-link notice__link" href={home}>Back to the event page</a></p>
     </template>

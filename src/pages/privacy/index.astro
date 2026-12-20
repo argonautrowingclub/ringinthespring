@@ -3,7 +3,7 @@ import SimplePage from '../../layouts/SimplePage.astro';
 import { event } from '../../data/event';
 
 // Change this when the text below changes.
-const lastUpdated = 'December 19, 2026';
+const lastUpdated = 'December 20, 2026';
 const mail = `mailto:${event.email}`;
 ---
 
@@ -29,7 +29,7 @@ const mail = `mailto:${event.email}`;
     <ul>
       <li>your first name and email address</li>
       <li>
-        that you asked for emails about {event.name}, the wording you agreed to, and the page you signed up on
+        that you asked for emails about {event.emailsAbout}, the wording you agreed to, and the page you signed up on
       </li>
       <li>
         the date and time you signed up and confirmed, and the internet address (IP address) and browser you
@@ -41,8 +41,9 @@ const mail = `mailto:${event.email}`;
 
     <h2 class="headline">What we use it for</h2>
     <p>
-      We use your details only to email you about {event.name}: event news and how to register a team. We don’t
-      sell or share your details, and we won’t add you to any other club mailing list unless you ask.
+      We use your details only to email you about {event.name} (event news and how to register a team),
+      other {event.club} events, club news, and offers. Our emails come from {event.email}. We don’t sell
+      or share your details.
     </p>
     <p>
       We also track whether you open our emails and which links you click, so we can see what’s useful. Each

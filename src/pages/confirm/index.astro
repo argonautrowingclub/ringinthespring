@@ -11,7 +11,7 @@ const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   <TokenAction endpoint="contact-confirm" invalidWithoutToken>
     <div data-view>
       <h1 tabindex="-1">One more press</h1>
-      <p>Confirm that you’d like emails about {event.name}.</p>
+      <p>Confirm that you’d like emails from {event.club} about {event.emailsAbout}.</p>
       <div class="notice__actions"><Button data-action>Yes, keep me posted</Button></div>
     </div>
 
