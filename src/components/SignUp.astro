@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import SignUpForm from './SignUpForm.astro';
-import ringingBells from '../assets/images/ringing-bells.jpg';
+import fourInARow from '../assets/images/four-in-a-row.jpg';
 ---
 
 <section class="section join">
@@ -17,9 +17,9 @@ import ringingBells from '../assets/images/ringing-bells.jpg';
         </div>
         <div class="join__photo">
           <Image
-            src={ringingBells}
-            alt="Four teammates in bear-ear headbands ring strings of bells by the Henley Room fireplace, with tulips along the mantel."
-            widths={[480, 720, 960, 1280, 1880]}
+            src={fourInARow}
+            alt="Four rowers side by side on ergs, mid-race, all leaning into the same stroke."
+            widths={[480, 720, 960, 1280, 1800]}
             sizes="(max-width: 900px) 100vw, 45vw"
             loading="lazy"
             class="photo"
@@ -78,6 +78,6 @@ import ringingBells from '../assets/images/ringing-bells.jpg';
   .join__photo img {
     width: 100%;
     height: auto;
-    aspect-ratio: 1880 / 810;
+    aspect-ratio: 3 / 2;
   }
 </style>
