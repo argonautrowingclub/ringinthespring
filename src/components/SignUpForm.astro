@@ -26,6 +26,8 @@ const privacyUrl = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}privacy/`;
     <div class="hp" aria-hidden="true">
       <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
     </div>
+    <!-- Optional line above the fields -->
+    <slot />
     <div class="signup__row">
       <label class="signup__field signup__field--name" for={`${id}name`}>
         <span>First name</span>
@@ -86,6 +88,9 @@ const privacyUrl = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}privacy/`;
         if (res.ok) {
           form.reset();
           msg.replaceChildren(success.content.cloneNode(true));
+          msg.scrollIntoView({ block: 'nearest' });
+          // Tells the phone sign-up bar it can go.
+          document.dispatchEvent(new CustomEvent('signup:sent'));
         } else {
           msg.textContent = data.error || 'Something went wrong. Please try again.';
         }
