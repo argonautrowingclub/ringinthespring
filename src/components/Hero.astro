@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import RingLogo from './RingLogo.astro';
+import RingLogoWide from './RingLogoWide.astro';
 import SignUpForm from './SignUpForm.astro';
 import StrokeBars from './StrokeBars.astro';
 import { event } from '../data/event';
@@ -37,7 +38,9 @@ const nav = [
     <div class="hero__inner">
       <div class="hero__stack">
         <header class="hero__header">
-          <RingLogo />
+          <RingLogo class="hero__logo-stacked" />
+          <!-- Narrow screens: the one-line lock-up, which leaves more room for the photo. -->
+          <RingLogoWide class="hero__logo-wide" />
           <nav aria-label="On this page" class="wide-flex hero__nav">
             {nav.map((item) => <a href={item.href}>{item.label}</a>)}
           </nav>
@@ -118,6 +121,23 @@ const nav = [
     justify-content: space-between;
     align-items: flex-start;
     gap: 32px;
+  }
+
+  .hero__header :global(.hero__logo-wide) {
+    display: none;
+  }
+
+  @container page (max-width: 900px) {
+    .hero__header :global(.hero__logo-stacked) {
+      display: none;
+    }
+
+    .hero__header :global(.hero__logo-wide) {
+      display: block;
+      flex: 1 1 auto;
+      width: 100%;
+      max-width: 560px;
+    }
   }
 
   .hero__nav {
