@@ -2,9 +2,11 @@
 // Shared logic for /confirm/ and /unsubscribe/.
 //
 // The page puts its first view in the slot, plus a <template data-state="…">
-// for each answer. Nothing is sent until the person presses a [data-action]
-// button: mail scanners open links automatically, so loading the page must
-// never confirm or unsubscribe anyone.
+// for each answer. By default nothing is sent until the person presses a
+// [data-action] button. With autoRun (used by /confirm/), the request is sent
+// as soon as the page loads with a token, so pressing the button in the email
+// is the only click. Mail scanners that fetch links without running scripts
+// still can't trigger it.
 //
 // The token comes from ?t= in the address, read in the browser, so the page
 // itself stays static.
@@ -16,9 +18,11 @@ interface Props {
   endpoint: string;
   /** If there's no ?t=, show the "invalid" answer straight away instead of the button. */
   invalidWithoutToken?: boolean;
+  /** Send the request as soon as the page loads with a token, without waiting for a press. */
+  autoRun?: boolean;
 }
 
-const { endpoint, invalidWithoutToken = false } = Astro.props;
+const { endpoint, invalidWithoutToken = false, autoRun = false } = Astro.props;
 ---
 
 <div
@@ -26,6 +30,7 @@ const { endpoint, invalidWithoutToken = false } = Astro.props;
   data-token-action
   data-url={`${FUNCTIONS_URL}/${endpoint}`}
   data-invalid-without-token={invalidWithoutToken ? 'true' : undefined}
+  data-auto-run={autoRun ? 'true' : undefined}
 >
   <slot />
 </div>
@@ -52,7 +57,22 @@ const { endpoint, invalidWithoutToken = false } = Astro.props;
       if (focus) view.querySelector<HTMLElement>('h1')?.focus();
     };
 
+    const run = async (focus = true) => {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ token }),
+        });
+        const data = await res.json().catch(() => ({}));
+        show(typeof data.status === 'string' ? data.status : 'error', focus);
+      } catch {
+        show('error', focus);
+      }
+    };
+
     if (!token && root.dataset.invalidWithoutToken) show('invalid', false);
+    else if (token && root.dataset.autoRun) run(false);
 
     root.addEventListener('click', async (e) => {
       const target = e.target as HTMLElement;
@@ -61,17 +81,7 @@ const { endpoint, invalidWithoutToken = false } = Astro.props;
       if (action) {
         if (!token) return show('invalid');
         action.disabled = true;
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ token }),
-          });
-          const data = await res.json().catch(() => ({}));
-          show(typeof data.status === 'string' ? data.status : 'error');
-        } catch {
-          show('error');
-        }
+        await run();
         return;
       }
 

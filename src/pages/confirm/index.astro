@@ -2,17 +2,15 @@
 import SimplePage from '../../layouts/SimplePage.astro';
 import TokenAction from '../../components/TokenAction.astro';
 import Button from '../../components/Button.astro';
-import { event } from '../../data/event';
 
 const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
 <SimplePage title="Confirm your email: Ring in the Spring" noindex>
-  <TokenAction endpoint="contact-confirm" invalidWithoutToken>
+  <TokenAction endpoint="contact-confirm" invalidWithoutToken autoRun>
     <div data-view>
-      <h1 tabindex="-1">One more press</h1>
-      <p>Confirm that you’d like emails from {event.club} about {event.emailsAbout}.</p>
-      <div class="notice__actions"><Button data-action>Yes, keep me posted</Button></div>
+      <h1 tabindex="-1">Confirming…</h1>
+      <p>Just a moment while we confirm your email address.</p>
     </div>
 
     <template data-state="confirmed already">
@@ -50,7 +48,7 @@ const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <template data-state="error">
       <h1 tabindex="-1">Something went wrong</h1>
       <p>Please try again in a minute.</p>
-      <div class="notice__actions"><Button data-action>Yes, keep me posted</Button></div>
+      <div class="notice__actions"><Button data-action>Try again</Button></div>
     </template>
   </TokenAction>
 </SimplePage>
