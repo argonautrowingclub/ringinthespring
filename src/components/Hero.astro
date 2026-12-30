@@ -1,15 +1,10 @@
 ---
-import { Image } from 'astro:assets';
+import HeroCarousel from './HeroCarousel.astro';
 import RingLogo from './RingLogo.astro';
 import RingLogoWide from './RingLogoWide.astro';
 import SignUpForm from './SignUpForm.astro';
 import StrokeBars from './StrokeBars.astro';
-import { event } from '../data/event';
-import teamCheering from '../assets/images/team-cheering.jpg';
-import rowerLaughingPhone from '../assets/images/rower-laughing-phone.jpg';
-
-const photoAlt = 'A rower finishes her leg as three teammates around the erg shout and clap.';
-const photoWidths = [480, 720, 960, 1280, 1600, 1928];
+import { event, hero } from '../data/event';
 
 const nav = [
   { href: '#how', label: 'How it works' },
@@ -22,19 +17,6 @@ const nav = [
 
 <div class="hero">
   <div class="hero__top">
-    <div class="wide">
-      <!-- Wide screens: slanted photo on the right. On narrow screens it is hidden
-           and "sizes" asks for the smallest file. -->
-      <Image
-        src={teamCheering}
-        alt={photoAlt}
-        widths={photoWidths}
-        sizes="(max-width: 900px) 1px, 55vw"
-        loading="eager"
-        fetchpriority="high"
-        class="photo hero__photo-wide"
-      />
-    </div>
     <div class="hero__inner">
       <div class="hero__stack">
         <header class="hero__header">
@@ -45,31 +27,16 @@ const nav = [
             {nav.map((item) => <a href={item.href}>{item.label}</a>)}
           </nav>
         </header>
-        <div class="narrow hero__photo-narrow">
-          <!-- Narrow screens: full-bleed photo that fades into the navy behind the headline.
-               On wide screens it is hidden and "sizes" asks for the smallest file. -->
-          <Image
-            src={rowerLaughingPhone}
-            alt="A rower laughs mid-stroke as two teammates beside the erg grin back at her."
-            widths={[400, 680]}
-            sizes="(min-width: 901px) 1px, 100vw"
-            loading="eager"
-            fetchpriority="high"
-            class="photo"
-          />
-          <div class="hero__photo-fade" aria-hidden="true"></div>
-        </div>
+        <HeroCarousel />
         <div class="hero__copy">
-          <h1 class="headline headline--nowrap hero__title">Bring it &amp;<br />Ring it!</h1>
-          <p class="hero__intro">
-            You’ve spent all winter on the erg. Come and race it. {event.name} is an indoor rowing relay:
-            four people, one shared erg, 8,000 metres. Fastest team wins.<br /><br />Not a rower? You’re just
-            as welcome. Bring three friends from the gym or the paddling club and take us on.
-          </p>
+          <h1 class="headline hero__title">{hero.headline.map((line) => <span>{line}</span>)}</h1>
+          <p class="hero__intro">{hero.copy}</p>
           <p class="hero__when">{event.date}<br />{event.venue.name}, {event.city}</p>
         </div>
         <div class="hero__form">
-          <SignUpForm id="a" button="Sign me up" />
+          <SignUpForm id="a" button="Sign me up">
+            <p class="hero__nudge">{hero.nudge}</p>
+          </SignUpForm>
         </div>
       </div>
     </div>
@@ -92,18 +59,7 @@ const nav = [
     position: relative;
   }
 
-  .hero__photo-wide {
-    position: absolute;
-    top: 112px;
-    right: 0;
-    width: 55%;
-    height: calc(100% - 112px - 130px);
-    object-position: 15% 30%;
-    clip-path: polygon(17% 0, 100% 0, 100% 100%, 0 100%);
-  }
-
   .hero__inner {
-    position: relative;
     padding-inline: var(--gutter);
     padding-top: clamp(24px, 2.6cqw, 36px);
   }
@@ -121,6 +77,7 @@ const nav = [
     justify-content: space-between;
     align-items: flex-start;
     gap: 32px;
+    position: relative;
   }
 
   .hero__header :global(.hero__logo-wide) {
@@ -159,12 +116,17 @@ const nav = [
     max-width: 620px;
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 18px;
   }
 
   .hero__title {
-    font-size: min(max(min(17.5cqw, 70px), 9.4cqw), 136px);
+    font-size: min(max(min(17.5cqw, 70px), 8.4cqw), 122px);
     color: var(--cream);
+  }
+
+  .hero__title span {
+    display: block;
+    white-space: nowrap;
   }
 
   .hero__intro {
@@ -173,7 +135,7 @@ const nav = [
     line-height: 1.45;
     color: var(--cream);
     text-wrap: pretty;
-    max-width: 500px;
+    max-width: max(min(460px, 37cqw), 340px);
   }
 
   .hero__when {
@@ -185,30 +147,14 @@ const nav = [
   }
 
   .hero__form {
-    margin-top: 14px;
-  }
-
-  /* Pulled out to the screen edges and up under the headline */
-  .hero__photo-narrow {
     position: relative;
-    margin: -8px calc(-1 * var(--gutter)) -84px;
   }
 
-  .hero__photo-narrow img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1.08 / 1;
-    max-height: 620px;
-    object-position: 50% 40%;
-  }
-
-  .hero__photo-fade {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 36%;
-    background: linear-gradient(to top, var(--navy) 14%, rgb(11 42 91 / 0));
+  .hero__nudge {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.3;
+    font-weight: 600;
   }
 
   .strokes {

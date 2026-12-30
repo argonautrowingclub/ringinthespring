@@ -1,0 +1,184 @@
+---
+// Phones and narrow tablets: a sign-up bar fixed to the bottom of the screen, wherever
+// the visitor has scrolled. It opens the form in a sheet, so nobody loses their place.
+// The bar steps aside while a form on the page is in view, and after signing up.
+
+import Button from './Button.astro';
+import SignUpForm from './SignUpForm.astro';
+---
+
+<div class="bar" data-bar>
+  <p class="bar__when"><strong>Sat, Feb 27</strong><br />Toronto</p>
+  <!-- Works as a plain link if scripts don't load. -->
+  <Button href="#signup" class="bar__button" data-open-sheet>Sign me up</Button>
+</div>
+
+<dialog class="sheet" aria-labelledby="sheet-title" data-sheet>
+  <div class="sheet__head">
+    <h2 id="sheet-title" class="headline sheet__title">Get on the list</h2>
+    <button type="button" class="sheet__close" aria-label="Close" data-close-sheet>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+    </button>
+  </div>
+  <p class="sheet__text">Just your name and email. No team needed yet.</p>
+  <SignUpForm id="c" button="Sign me up" />
+</dialog>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-bar]')!;
+  const sheet = document.querySelector<HTMLDialogElement>('[data-sheet]')!;
+
+  bar.querySelector('[data-open-sheet]')!.addEventListener('click', (e) => {
+    e.preventDefault();
+    sheet.showModal();
+  });
+  sheet.querySelector('[data-close-sheet]')!.addEventListener('click', () => sheet.close());
+  // A tap on the dimmed page behind the sheet closes it.
+  sheet.addEventListener('click', (e) => {
+    if (e.target === sheet) sheet.close();
+  });
+
+  const inView = new Set<Element>();
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) inView.add(target);
+        else inView.delete(target);
+      }
+      bar.classList.toggle('is-hidden', inView.size > 0);
+    },
+    { threshold: 0.6 },
+  );
+  document.querySelectorAll('.page .signup__row').forEach((row) => watcher.observe(row));
+
+  document.addEventListener('signup:sent', () => {
+    watcher.disconnect();
+    bar.classList.add('is-hidden');
+  });
+</script>
+
+<style>
+  .bar {
+    display: none;
+  }
+
+  .sheet {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 640px;
+    max-height: 92dvh;
+    margin: auto auto 0;
+    padding: 24px 20px;
+    border: 0;
+    border-radius: 12px 12px 0 0;
+    background: var(--navy);
+    color: var(--cream);
+    font-family: var(--font-body);
+  }
+
+  .sheet[open] {
+    animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .sheet::backdrop {
+    background: rgb(8 31 64 / 0.7);
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  .sheet__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .sheet__title {
+    font-size: 52px;
+  }
+
+  .sheet__close {
+    width: 44px;
+    height: 44px;
+    padding: 8px;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .sheet__close svg {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+  }
+
+  .sheet__text {
+    margin: 10px 0 18px;
+    font-size: 19px;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 900px) {
+    .bar {
+      position: fixed;
+      z-index: 10;
+      inset: auto 0 0;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 20px;
+      background: var(--navy);
+      border-top: 2px solid var(--cream);
+      color: var(--cream);
+      font-family: var(--font-body);
+      transition:
+        transform 0.25s,
+        visibility 0.25s;
+    }
+
+    .bar.is-hidden {
+      transform: translateY(100%);
+      visibility: hidden;
+    }
+
+    .bar__when {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .bar :global(.bar__button) {
+      flex: 0 1 220px;
+      min-height: 52px;
+      padding-inline: 16px;
+    }
+
+    /* Room for the bar below the footer and around focused fields */
+    :global(body) {
+      padding-bottom: 74px;
+      background: var(--navy-deep);
+    }
+
+    :global(html) {
+      scroll-padding-bottom: 90px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet[open] {
+      animation: none;
+    }
+
+    .bar {
+      transition: none;
+    }
+  }
+</style>
