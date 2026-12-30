@@ -324,13 +324,13 @@ const slides = await Promise.all(
   }
 
   @container page (max-width: 900px) {
-    /* Full-bleed, fading into the navy behind the headline */
+    /* Full-bleed, with the whole headline laid over the bottom of the photo */
     .carousel {
       position: relative;
       top: auto;
       width: auto;
-      margin: -8px calc(-1 * var(--gutter)) -92px;
-      height: clamp(250px, 76cqw, 560px);
+      margin: -8px calc(-1 * var(--gutter)) -168px;
+      height: clamp(300px, 85cqw, 600px);
     }
 
     .carousel__window {
@@ -346,18 +346,21 @@ const slides = await Promise.all(
       position: absolute;
       z-index: 4;
       inset: auto 0 -1px;
-      height: 46%;
-      background: linear-gradient(to top, var(--navy) 22%, rgb(11 42 91 / 0));
+      height: 250px;
+      background: linear-gradient(to top, var(--navy) 8%, rgb(11 42 91 / 0.72) 38%, rgb(11 42 91 / 0.45) 62%, rgb(11 42 91 / 0));
     }
 
     .carousel__controls {
+      /* Top left, clear of the faces */
       top: 12px;
-      right: 14px;
+      left: 14px;
+      right: auto;
+      flex-direction: row-reverse;
     }
 
-    .mark {
-      width: 8px;
-      height: 28px;
+    /* Out of sight so they don't cover a face; they still time the photos. */
+    .marks {
+      opacity: 0;
     }
   }
 </style>
