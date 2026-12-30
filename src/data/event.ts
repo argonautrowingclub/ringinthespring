@@ -84,7 +84,7 @@ export const event = {
 
 // The words at the top of the page. Each headline entry is one line.
 export const hero = {
-  headline: ['Pull hard.', 'Swap fast.'],
+  headline: ['Bring it &', 'Ring it!'],
   copy: 'Four of you, one erg, 8,000 metres. Take turns, cheer like mad, and beat everyone else to the finish. Rowers, gym crews and first-timers all welcome.',
   nudge: 'No team yet? Sign up anyway. All we need is your name and email.',
 };
