@@ -1,10 +1,10 @@
 ---
-// The moving photos at the top of the page: athletes in natural colour, with the room
-// behind them streaked for speed and tinted in one spring colour per photo.
+// The photos at the top of the page, just as they were taken. Each one drifts slowly in or
+// out (a slight Ken Burns effect) and fades into the next.
 //
-// Paced like a stroke: a quick, hard change, then a long slow glide. Each marker fills
-// while its photo is up, and the next photo comes in when the marker is full, so pausing
-// the CSS animations pauses everything. Visitors who prefer reduced motion get one still.
+// Each marker fills while its photo is up, and the next photo comes in when the marker is
+// full, so pausing the CSS animations pauses everything. Visitors who prefer reduced motion
+// get one still.
 
 import { getImage } from 'astro:assets';
 import wide1 from '../assets/images/hero/hero-1-wide.jpg';
@@ -16,16 +16,18 @@ import phone2 from '../assets/images/hero/hero-2-phone.jpg';
 import phone3 from '../assets/images/hero/hero-3-phone.jpg';
 import phone4 from '../assets/images/hero/hero-4-phone.jpg';
 
+// `focus` is the point each photo drifts towards or away from.
 const photos = [
-  { wide: wide1, phone: phone1, colour: 'var(--daffodil)' },
-  { wide: wide2, phone: phone2, colour: 'var(--leaf)' },
-  { wide: wide3, phone: phone3, colour: 'var(--pink)' },
-  { wide: wide4, phone: phone4, colour: 'var(--red)' },
+  { wide: wide1, phone: phone1, colour: 'var(--leaf)', focus: '45% 35%' },
+  { wide: wide2, phone: phone2, colour: 'var(--daffodil)', focus: '70% 30%' },
+  { wide: wide3, phone: phone3, colour: 'var(--red)', focus: '65% 25%' },
+  { wide: wide4, phone: phone4, colour: 'var(--pink)', focus: '60% 30%' },
 ];
 
 const slides = await Promise.all(
-  photos.map(async ({ wide, phone, colour }) => ({
+  photos.map(async ({ wide, phone, colour, focus }) => ({
     colour,
+    focus,
     wide: await getImage({ src: wide, widths: [960, 1440, 1800], format: 'webp', quality: 72 }),
     phone: await getImage({ src: phone, widths: [480, 760, 1040], format: 'webp', quality: 68 }),
   })),
@@ -33,10 +35,10 @@ const slides = await Promise.all(
 ---
 
 <div class="carousel" data-carousel>
-  <div class="carousel__window" role="img" aria-label="Athletes rowing hard on ergs while teammates cheer, with the room behind them blurred by speed.">
+  <div class="carousel__window" role="img" aria-label="Teammates cheering a rower on, rowers racing side by side on ergs, and a row of rowers laughing together.">
     {
-      slides.map(({ wide, phone }, i) => (
-        <div class:list={['slide', i === 0 && 'is-on']} data-slide>
+      slides.map(({ wide, phone, focus }, i) => (
+        <div class:list={['slide', i === 0 && 'is-on']} style={`--focus: ${focus}`} data-slide>
           <picture>
             <source media="(max-width: 900px)" srcset={phone.srcSet.attribute} sizes="100vw" />
             <img
@@ -51,7 +53,6 @@ const slides = await Promise.all(
         </div>
       ))
     }
-    <div class="sweep" data-sweep><i></i><i></i><i></i><i></i></div>
     <div class="carousel__fade"></div>
   </div>
   <div class="carousel__controls">
@@ -78,7 +79,6 @@ const slides = await Promise.all(
   if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
     const marks = [...root.querySelectorAll<HTMLElement>('[data-mark]')];
-    const sweep = root.querySelector<HTMLElement>('[data-sweep]')!;
     const pause = root.querySelector<HTMLButtonElement>('[data-pause]')!;
     let current = 0;
 
@@ -91,9 +91,7 @@ const slides = await Promise.all(
         s.classList.toggle('is-last', i === current);
       });
       marks.forEach((m, i) => m.classList.toggle('is-on', i === to));
-      sweep.classList.remove('is-on');
-      void sweep.offsetWidth; // restart the animation
-      sweep.classList.add('is-on');
+      root.classList.add('has-turned');
       current = to;
     };
 
@@ -111,14 +109,9 @@ const slides = await Promise.all(
 </script>
 
 <style>
-  @property --open {
-    syntax: '<percentage>';
-    inherits: false;
-    initial-value: 12.5%;
-  }
-
   .carousel {
-    --beat: 4s;
+    --beat: 6s;
+    --fade: 1.2s;
     position: absolute;
     top: 112px;
     right: 0;
@@ -143,13 +136,12 @@ const slides = await Promise.all(
 
   .slide img {
     position: absolute;
-    left: -6%;
-    top: 0;
-    width: 112%;
+    inset: 0;
+    width: 100%;
     height: 100%;
-    max-width: none;
     object-fit: cover;
     object-position: 60% 0;
+    transform-origin: var(--focus);
   }
 
   .slide.is-last {
@@ -162,85 +154,30 @@ const slides = await Promise.all(
     z-index: 2;
   }
 
-  /* The new photo opens in slanted slats, like the logo's stripes. */
-  .is-moving .slide.is-on {
-    -webkit-mask-image: repeating-linear-gradient(102deg, #000 0 var(--open), transparent var(--open) 12.5%);
-    mask-image: repeating-linear-gradient(102deg, #000 0 var(--open), transparent var(--open) 12.5%);
-    animation: slats 0.55s cubic-bezier(0.3, 0, 0.2, 1) both;
+  /* The first photo is simply there; every later one fades in. */
+  .has-turned .slide.is-on {
+    animation: fade-in var(--fade) ease-in-out both;
   }
 
-  /* Drive, then recovery */
+  /* Keeps drifting until the next photo has faded in over it */
   .is-moving .slide.is-on img,
   .is-moving .slide.is-last img {
-    animation: stroke calc(var(--beat) + 1s) both;
+    animation: drift calc(var(--beat) + var(--fade) + 0.5s) linear both;
   }
 
-  @keyframes slats {
+  .is-moving .slide:nth-child(even) img {
+    animation-direction: reverse;
+  }
+
+  @keyframes fade-in {
     from {
-      --open: 0%;
+      opacity: 0;
     }
+  }
+
+  @keyframes drift {
     to {
-      --open: 12.5%;
-    }
-  }
-
-  @keyframes stroke {
-    from {
-      transform: translateX(5%) scale(1.12);
-      animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1);
-    }
-    16% {
-      transform: translateX(-1.5%) scale(1.03);
-      animation-timing-function: linear;
-    }
-    to {
-      transform: translateX(2.5%) scale(1);
-    }
-  }
-
-  .sweep {
-    position: absolute;
-    z-index: 3;
-    inset: 0 auto 0 0;
-    width: 34%;
-    display: flex;
-    gap: 5%;
-    visibility: hidden;
-  }
-
-  .sweep i {
-    flex: 1;
-    transform: var(--slant);
-  }
-
-  .sweep i:nth-child(1) {
-    background: var(--red);
-  }
-
-  .sweep i:nth-child(2) {
-    background: var(--pink);
-  }
-
-  .sweep i:nth-child(3) {
-    background: var(--daffodil);
-  }
-
-  .sweep i:nth-child(4) {
-    background: var(--leaf);
-  }
-
-  .sweep.is-on {
-    animation: sweep 0.6s cubic-bezier(0.45, 0, 0.3, 1);
-  }
-
-  @keyframes sweep {
-    from {
-      visibility: visible;
-      transform: translateX(340%);
-    }
-    to {
-      visibility: visible;
-      transform: translateX(-160%);
+      transform: scale(1.09);
     }
   }
 
