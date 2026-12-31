@@ -18,9 +18,9 @@ import phone4 from '../assets/images/hero/hero-4-phone.jpg';
 
 const photos = [
   { wide: wide1, phone: phone1, colour: 'var(--daffodil)' },
-  { wide: wide2, phone: phone2, colour: 'var(--pink)' },
-  { wide: wide3, phone: phone3, colour: 'var(--red)' },
-  { wide: wide4, phone: phone4, colour: 'var(--leaf)' },
+  { wide: wide2, phone: phone2, colour: 'var(--leaf)' },
+  { wide: wide3, phone: phone3, colour: 'var(--pink)' },
+  { wide: wide4, phone: phone4, colour: 'var(--red)' },
 ];
 
 const slides = await Promise.all(
@@ -33,7 +33,7 @@ const slides = await Promise.all(
 ---
 
 <div class="carousel" data-carousel>
-  <div class="carousel__window" role="img" aria-label="Athletes rowing hard on ergs, with the room behind them blurred by speed.">
+  <div class="carousel__window" role="img" aria-label="Athletes rowing hard on ergs while teammates cheer, with the room behind them blurred by speed.">
     {
       slides.map(({ wide, phone }, i) => (
         <div class:list={['slide', i === 0 && 'is-on']} data-slide>
