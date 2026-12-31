@@ -1,6 +1,7 @@
 ---
-// The photos at the top of the page, just as they were taken. Each one drifts slowly in or
-// out (a slight Ken Burns effect) and fades into the next.
+// The photos at the top of the page, just as they were taken. Each one slides in fast
+// through slanted slats, like the logo's stripes, then drifts slowly in or out (a slight Ken
+// Burns effect).
 //
 // Each marker fills while its photo is up, and the next photo comes in when the marker is
 // full, so pausing the CSS animations pauses everything. Visitors who prefer reduced motion
@@ -18,10 +19,10 @@ import phone4 from '../assets/images/hero/hero-4-phone.jpg';
 
 // `focus` is the point each photo drifts towards or away from.
 const photos = [
-  { wide: wide1, phone: phone1, colour: 'var(--leaf)', focus: '45% 35%' },
   { wide: wide2, phone: phone2, colour: 'var(--daffodil)', focus: '70% 30%' },
-  { wide: wide3, phone: phone3, colour: 'var(--red)', focus: '65% 25%' },
+  { wide: wide1, phone: phone1, colour: 'var(--leaf)', focus: '45% 35%' },
   { wide: wide4, phone: phone4, colour: 'var(--pink)', focus: '60% 30%' },
+  { wide: wide3, phone: phone3, colour: 'var(--red)', focus: '65% 25%' },
 ];
 
 const slides = await Promise.all(
@@ -35,7 +36,7 @@ const slides = await Promise.all(
 ---
 
 <div class="carousel" data-carousel>
-  <div class="carousel__window" role="img" aria-label="Teammates cheering a rower on, rowers racing side by side on ergs, and a row of rowers laughing together.">
+  <div class="carousel__window" role="img" aria-label="Rowers racing side by side on ergs, teammates cheering a rower on, and a row of rowers laughing together.">
     {
       slides.map(({ wide, phone, focus }, i) => (
         <div class:list={['slide', i === 0 && 'is-on']} style={`--focus: ${focus}`} data-slide>
@@ -53,6 +54,7 @@ const slides = await Promise.all(
         </div>
       ))
     }
+    <div class="sweep" data-sweep><i></i><i></i><i></i><i></i></div>
     <div class="carousel__fade"></div>
   </div>
   <div class="carousel__controls">
@@ -79,6 +81,7 @@ const slides = await Promise.all(
   if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
     const marks = [...root.querySelectorAll<HTMLElement>('[data-mark]')];
+    const sweep = root.querySelector<HTMLElement>('[data-sweep]')!;
     const pause = root.querySelector<HTMLButtonElement>('[data-pause]')!;
     let current = 0;
 
@@ -92,6 +95,9 @@ const slides = await Promise.all(
       });
       marks.forEach((m, i) => m.classList.toggle('is-on', i === to));
       root.classList.add('has-turned');
+      sweep.classList.remove('is-on');
+      void sweep.offsetWidth; // restart the animation
+      sweep.classList.add('is-on');
       current = to;
     };
 
@@ -109,9 +115,15 @@ const slides = await Promise.all(
 </script>
 
 <style>
+  @property --open {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 12.5%;
+  }
+
   .carousel {
-    --beat: 6s;
-    --fade: 1.2s;
+    --beat: 4.5s;
+    --turn: 0.45s;
     position: absolute;
     top: 112px;
     right: 0;
@@ -134,6 +146,12 @@ const slides = await Promise.all(
     visibility: hidden;
   }
 
+  /* Wider than the window, so the photo can slide without showing an edge */
+  .slide picture {
+    position: absolute;
+    inset: 0 -6%;
+  }
+
   .slide img {
     position: absolute;
     inset: 0;
@@ -154,30 +172,91 @@ const slides = await Promise.all(
     z-index: 2;
   }
 
-  /* The first photo is simply there; every later one fades in. */
+  /* The first photo is simply there; every later one slides in through the slats. */
   .has-turned .slide.is-on {
-    animation: fade-in var(--fade) ease-in-out both;
+    -webkit-mask-image: repeating-linear-gradient(102deg, #000 0 var(--open), transparent var(--open) 12.5%);
+    mask-image: repeating-linear-gradient(102deg, #000 0 var(--open), transparent var(--open) 12.5%);
+    animation: slats var(--turn) cubic-bezier(0.3, 0, 0.2, 1) both;
   }
 
-  /* Keeps drifting until the next photo has faded in over it */
+  .has-turned .slide.is-on picture {
+    animation: slide-in calc(var(--turn) + 0.2s) cubic-bezier(0.1, 0.8, 0.2, 1) both;
+  }
+
+  /* Keeps drifting until the next photo has covered it */
   .is-moving .slide.is-on img,
   .is-moving .slide.is-last img {
-    animation: drift calc(var(--beat) + var(--fade) + 0.5s) linear both;
+    animation: drift calc(var(--beat) + var(--turn) + 0.5s) linear both;
   }
 
   .is-moving .slide:nth-child(even) img {
     animation-direction: reverse;
   }
 
-  @keyframes fade-in {
+  @keyframes slats {
     from {
-      opacity: 0;
+      --open: 0%;
+    }
+    to {
+      --open: 12.5%;
+    }
+  }
+
+  @keyframes slide-in {
+    from {
+      transform: translateX(5%);
     }
   }
 
   @keyframes drift {
     to {
       transform: scale(1.09);
+    }
+  }
+
+  .sweep {
+    position: absolute;
+    z-index: 3;
+    inset: 0 auto 0 0;
+    width: 34%;
+    display: flex;
+    gap: 5%;
+    visibility: hidden;
+  }
+
+  .sweep i {
+    flex: 1;
+    transform: var(--slant);
+  }
+
+  .sweep i:nth-child(1) {
+    background: var(--red);
+  }
+
+  .sweep i:nth-child(2) {
+    background: var(--pink);
+  }
+
+  .sweep i:nth-child(3) {
+    background: var(--daffodil);
+  }
+
+  .sweep i:nth-child(4) {
+    background: var(--leaf);
+  }
+
+  .sweep.is-on {
+    animation: sweep var(--turn) cubic-bezier(0.45, 0, 0.3, 1);
+  }
+
+  @keyframes sweep {
+    from {
+      visibility: visible;
+      transform: translateX(340%);
+    }
+    to {
+      visibility: visible;
+      transform: translateX(-160%);
     }
   }
 
