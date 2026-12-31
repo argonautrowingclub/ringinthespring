@@ -11,10 +11,12 @@ import wide1 from '../assets/images/hero/hero-1-wide.jpg';
 import wide2 from '../assets/images/hero/hero-2-wide.jpg';
 import wide3 from '../assets/images/hero/hero-3-wide.jpg';
 import wide4 from '../assets/images/hero/hero-4-wide.jpg';
+import wide5 from '../assets/images/hero/hero-5-wide.jpg';
 import phone1 from '../assets/images/hero/hero-1-phone.jpg';
 import phone2 from '../assets/images/hero/hero-2-phone.jpg';
 import phone3 from '../assets/images/hero/hero-3-phone.jpg';
 import phone4 from '../assets/images/hero/hero-4-phone.jpg';
+import phone5 from '../assets/images/hero/hero-5-phone.jpg';
 
 // `focus` is the point each photo drifts towards or away from.
 const photos = [
@@ -22,6 +24,7 @@ const photos = [
   { wide: wide2, phone: phone2, colour: 'var(--daffodil)', focus: '70% 30%' },
   { wide: wide3, phone: phone3, colour: 'var(--red)', focus: '65% 25%' },
   { wide: wide4, phone: phone4, colour: 'var(--pink)', focus: '60% 30%' },
+  { wide: wide5, phone: phone5, colour: 'var(--cream)', focus: '55% 25%' },
 ];
 
 const slides = await Promise.all(
@@ -35,7 +38,7 @@ const slides = await Promise.all(
 ---
 
 <div class="carousel" data-carousel>
-  <div class="carousel__window" role="img" aria-label="Teammates cheering a rower on, rowers racing side by side on ergs, and a row of rowers laughing together.">
+  <div class="carousel__window" role="img" aria-label="Teammates cheering a rower on, rowers racing side by side on ergs, and teammates laughing together between legs.">
     {
       slides.map(({ wide, phone, focus }, i) => (
         <div class:list={['slide', i === 0 && 'is-on']} style={`--focus: ${focus}`} data-slide>
