@@ -1,6 +1,6 @@
 ---
-// The moving photos at the top of the page: four close-ups of hands, handles and
-// flywheels, each tinted in one spring colour and streaked for speed.
+// The moving photos at the top of the page: athletes in natural colour, with the room
+// behind them streaked for speed and tinted in one spring colour per photo.
 //
 // Paced like a stroke: a quick, hard change, then a long slow glide. Each marker fills
 // while its photo is up, and the next photo comes in when the marker is full, so pausing
@@ -26,14 +26,14 @@ const photos = [
 const slides = await Promise.all(
   photos.map(async ({ wide, phone, colour }) => ({
     colour,
-    wide: await getImage({ src: wide, widths: [960, 1440, 2000], format: 'webp', quality: 72 }),
-    phone: await getImage({ src: phone, widths: [480, 760, 1000], format: 'webp', quality: 68 }),
+    wide: await getImage({ src: wide, widths: [960, 1440, 1800], format: 'webp', quality: 72 }),
+    phone: await getImage({ src: phone, widths: [480, 760, 1040], format: 'webp', quality: 68 }),
   })),
 );
 ---
 
 <div class="carousel" data-carousel>
-  <div class="carousel__window" role="img" aria-label="Close-ups of rowers racing on ergs, blurred with speed.">
+  <div class="carousel__window" role="img" aria-label="Athletes rowing hard on ergs, with the room behind them blurred by speed.">
     {
       slides.map(({ wide, phone }, i) => (
         <div class:list={['slide', i === 0 && 'is-on']} data-slide>
@@ -149,7 +149,7 @@ const slides = await Promise.all(
     height: 100%;
     max-width: none;
     object-fit: cover;
-    object-position: 40% 50%;
+    object-position: 60% 0;
   }
 
   .slide.is-last {
@@ -338,7 +338,7 @@ const slides = await Promise.all(
     }
 
     .slide img {
-      object-position: 50% 40%;
+      object-position: 50% 0;
     }
 
     .carousel__fade {
