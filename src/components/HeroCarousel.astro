@@ -21,7 +21,7 @@ const photos = [
   { wide: wide1, phone: phone1, colour: 'var(--leaf)', focus: '45% 35%' },
   { wide: wide2, phone: phone2, colour: 'var(--daffodil)', focus: '70% 30%' },
   { wide: wide3, phone: phone3, colour: 'var(--red)', focus: '65% 25%' },
-  { wide: wide4, phone: phone4, colour: 'var(--pink)', focus: '50% 25%' },
+  { wide: wide4, phone: phone4, colour: 'var(--pink)', focus: '60% 30%' },
 ];
 
 const slides = await Promise.all(
@@ -35,7 +35,7 @@ const slides = await Promise.all(
 ---
 
 <div class="carousel" data-carousel>
-  <div class="carousel__window" role="img" aria-label="Rowers racing side by side on ergs, and teammates cheering a rower on.">
+  <div class="carousel__window" role="img" aria-label="Teammates cheering a rower on, rowers racing side by side on ergs, and a row of rowers laughing together.">
     {
       slides.map(({ wide, phone, focus }, i) => (
         <div class:list={['slide', i === 0 && 'is-on']} style={`--focus: ${focus}`} data-slide>
